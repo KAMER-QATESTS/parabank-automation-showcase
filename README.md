@@ -17,16 +17,18 @@ Architecture and all design decisions are documented below.
 
 ## Tech Stack
 
-| Layer | Technology |
-|---|---|
-| Language | Java 22 |
-| Test Framework | TestNG |
-| UI Automation | Selenium WebDriver 4 |
-| API Testing | REST Assured |
-| Build Tool | Maven (multi-module) |
-| CI/CD | GitHub Actions + Jenkins |
-| Reporting | Allure + ExtentReports |
-| Test Management | Jira + Confluence |
+
+| Layer            | Technology |
+|------------------|---|
+| Language         | Java 22 |
+| Test Framework   | TestNG |
+| UI Automation    | Selenium WebDriver 4 |
+| API Testing      | REST Assured |
+| BDD              | Cucumber + Gherkin  |
+| Build Tool       | Maven (multi-module) |
+| CI/CD            | GitHub Actions + Jenkins |
+| Reporting        | Allure + ExtentReports |
+| Test Management  | Jira + Confluence |
 | Containerisation | Docker |
 
 ---
@@ -42,7 +44,7 @@ pom.xml (parent)
 ├── shared-resources
 │   └── (Config files, Test data)
 └── test-projects/parabank-tests
-    └── (Full test suite — UI, API, Hybrid, E2E)
+    └── (Full test suite — UI, API, Hybrid, E2E,BDD )
 ```
 
 👉 [Full Architecture Documentation](docs/architecture.md)
@@ -113,11 +115,37 @@ CI passes values via `-D` flags. Developers override locally. No hardcoded value
 
 - Page Object Model + Component Objects
 - Data-driven testing (CSV + JSON + TestNG DataProvider)
+- BDD support with Cucumber + Gherkin
 - Configurable RetryAnalyzer (environment exceptions only)
 - Parallel execution support (class-level, ThreadLocal WebDriver)
 - Dual reporting: Allure + ExtentReports
 - CI/CD ready: GitHub Actions + Jenkins in Docker
 - Dockerised local test execution
+
+-----
+
+### BDD with Cucumber + Gherkin
+
+To demonstrate BDD capability, I added Cucumber to the Java framework alongside
+the existing TestNG suite.
+
+- **Feature files:** Login and Fund Transfer scenarios written in Gherkin
+- **Step definitions:** Reuse existing Page Objects and REST Assured clients
+- **Runner:** CucumberRunner extends AbstractTestNGCucumberTests — integrates
+  with the existing TestNG pipeline
+- **Reporting:** HTML and JSON reports generated under target/cucumber-reports
+
+**Example scenario:**
+
+```gherkin
+Scenario: Successful login with valid credentials
+  Given I am on the ParaBank login page
+  When I enter username "john" and password "demo"
+  Then I should be redirected to the dashboard
+
+```
+**Cucumber Test Execution Report:**
+👉 [Click here to view the full Cucumber BDD Test Execution Report (PDF)](./cucumber-evidence/Parabank_BDD_Automation_Test_Results_2026-12-03.pdf)
 
 -----
 ## API Testing (Postman & Newman)
